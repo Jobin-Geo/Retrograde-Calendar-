@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Habit Tracker</title>
+<style>
+:root{color-scheme:light;--ink:#23372c;--muted:#65756a;--line:#dce4dd;--green:#28754b;--pale:#eef3ee;--paper:#fff;--bg:#f5f7f3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:640px;margin:0 auto;padding:36px 18px 45px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:clamp(16px,4vw,32px);box-shadow:0 8px 30px #263c2910}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(25px,5vw,34px);line-height:1.15;letter-spacing:-1px;margin:0}p{margin:6px 0 0}.sub,small{color:var(--muted);font-size:13px}.rule{border:0;border-top:1px solid var(--line);margin:24px 0}label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}button,select,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;min-height:44px;background:#fff;padding:9px 12px}button{cursor:pointer;font-weight:600}button:hover:not(:disabled){border-color:var(--green)}button:disabled,select:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #82b39a;outline-offset:2px}.primary{background:var(--green);color:white;border-color:var(--green)}.habit-row,.month-row,.add-row{display:flex;gap:9px;align-items:center}.habit-row select,.month-row select,.add-row input{flex:1;min-width:0;width:100%}.month-row{margin:23px 0 13px}.month-row button{font-size:25px;line-height:1;width:44px;padding:0}.month-row select{text-align:center;font-weight:650}.add-row{margin-top:10px}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.5vw,9px)}.weekday{text-align:center;font-size:clamp(10px,2.8vw,13px);color:var(--muted);padding:5px 0}.day{aspect-ratio:1;min-height:0;padding:0;border:1px solid transparent;background:var(--pale);font-size:clamp(15px,4vw,20px);font-weight:550;border-radius:10px}.day[aria-pressed=true]{background:var(--green);color:#fff}.day:disabled{background:#f6f7f5;color:#829084;opacity:.65}.day.outside{background:transparent;color:#a2ada3}.blank{aspect-ratio:1}.empty{padding:12px 14px;background:#f3f6f2;border-radius:10px;margin:13px 0;color:var(--muted);font-size:14px}.footer{display:flex;gap:9px;flex-wrap:wrap}.footer button{flex:1;white-space:nowrap}.storage{margin-top:12px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.notice{font-size:13px;min-height:0;color:var(--green);margin-top:7px}.notice:empty{display:none}.notice.error{color:#a1302c}[hidden]{display:none!important}@media(max-width:380px){main{padding:14px 8px}.panel{padding:13px}.footer button{font-size:13px}.habit-row button{font-size:13px}.day{border-radius:7px}}
+
+/* Keep the calendar steady on touch screens without disabling pinch zoom. */
+html,body{width:100%;max-width:100%;overscroll-behavior:none;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{touch-action:pan-y pinch-zoom;overflow-anchor:none}
+main,.panel,header,.habit-row,.month-row,.grid,.footer{min-width:0}
+button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.grid,.weekday{-webkit-user-select:none;user-select:none}
+input,select{font-size:16px}
+.grid{grid-auto-rows:auto;align-items:stretch}
+.day,.blank{width:100%;min-width:0}
+.month-row button{flex:0 0 44px}
+.footer button{min-width:0;white-space:normal}
+@media (hover:none){button:hover:not(:disabled){border-color:var(--line)}.day:hover:not(:disabled){border-color:transparent}.primary:hover:not(:disabled){border-color:var(--green)}}
+@media(max-width:640px){
+ main{padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ .panel{padding:13px;border-radius:16px;box-shadow:none}
+ header{gap:6px}h1{font-size:25px}.sub{font-size:12px}
+ .rule{margin:13px 0}.month-row{margin:13px 0 8px}.grid{gap:5px}
+ .weekday{padding:3px 0}.day,.blank{aspect-ratio:auto;height:clamp(32px,calc((100vw - 78px)/7),56px);border-radius:8px}
+ .footer{gap:6px}.footer button{font-size:14px;padding:8px 5px}.storage{margin-top:8px}
+ .empty{margin:8px 0;padding:8px 10px}.add-row{gap:5px}
+}
+@media(max-width:360px){header{align-items:flex-start}header .primary{font-size:13px;padding:8px 10px}.footer button{font-size:13px}.grid{gap:4px}}
+</style>
+</head>
+<body><main><section class="panel" aria-label="Habit tracker">
+<header><div><h1>Habit Tracker</h1><p class="sub">28 November 2026 – 31 December 2027</p></div><button class="primary" id="addToggle" aria-expanded="false">+ Add habit</button></header>
+<hr class="rule">
+<label for="habit">Select habit</label><div class="habit-row"><select id="habit" disabled><option>No habits yet</option></select></div>
+<form class="add-row" id="addForm" hidden><input id="habitName" aria-label="New habit name" placeholder="Enter habit name" maxlength="100" required><button class="primary" type="submit">Add</button><button type="button" id="cancelAdd" aria-label="Cancel adding habit">✕</button></form>
+<div id="empty" class="empty">Add your first habit to start highlighting days.</div>
+<div class="month-row"><button id="prev" aria-label="Previous month">‹</button><select id="month" aria-label="Select month"></select><button id="next" aria-label="Next month">›</button></div>
+<div class="grid" id="calendar" aria-label="Monthly calendar"></div>
+<hr class="rule"><div class="footer"><button id="export">↓ Export JSON</button><button id="import">↑ Import JSON</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<p id="storage" class="storage" aria-live="polite"></p><p id="notice" class="notice" role="status"></p>
+</section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), START=Date.UTC(2026,10,28), END=Date.UTC(2027,11,31), DAY=86400000, COUNT=(END-START)/DAY+1, BYTE_COUNT=Math.ceil(COUNT/8), KEY='habit_tracker_2027_v1', COOKIE_LIMIT=3800;
+const months=Array.from({length:14},(_,i)=>new Date(Date.UTC(2026,10+i,1)));
+const monthFormat=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}), dayFormat=new Intl.DateTimeFormat('en-GB',{dateStyle:'full',timeZone:'UTC'});
+const iso=i=>new Date(START+i*DAY).toISOString().slice(0,10);
+const indexOfDate=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return -1;const i=(Date.parse(s+'T00:00:00Z')-START)/DAY;return Number.isInteger(i)&&i>=0&&i<COUNT&&iso(i)===s?i:-1};
+function pack(bits){return btoa(String.fromCharCode(...bits)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unpack(s){if(typeof s!=='string'||!/^[A-Za-z0-9_-]+$/.test(s))throw Error('Invalid saved selections');const raw=atob(s.replace(/-/g,'+').replace(/_/g,'/'));if(raw.length!==BYTE_COUNT)throw Error('Invalid saved selections');return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+function marked(h,i){return !!(h.bits[i>>3]&(1<<(i%8)))}
+function id(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)}
+let state={updated:0,habits:[]}, selected='', monthIndex=0;
+function decode(raw){const x=JSON.parse(raw);if(x.v!==1||!Array.isArray(x.h)||!Number.isFinite(x.t))throw Error('Invalid stored data');const names=new Set();return {updated:x.t,habits:x.h.map(([name,bits])=>{if(typeof name!=='string'||!name.trim()||name.length>100||names.has(name.toLowerCase()))throw Error('Invalid habit');names.add(name.toLowerCase());return {id:id(),name,bits:unpack(bits)}})}}
+function encode(){return JSON.stringify({v:1,t:state.updated,h:state.habits.map(h=>[h.name,pack(h.bits)])})}
+function getCookie(){try{const prefix=KEY+'=';const found=document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith(prefix));return found?decodeURIComponent(found.slice(prefix.length)):null}catch{return null}}
+function setCookie(raw){try{if(!/^https?:$/.test(location.protocol))return false;const value=encodeURIComponent(raw);if(value.length>COOKIE_LIMIT)return false;document.cookie=KEY+'='+value+'; Max-Age=34560000; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');return getCookie()===raw}catch{return false}}
+function clearCookie(){try{document.cookie=KEY+'=; Max-Age=0; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')}catch{}}
+function say(s,error=false){$('notice').textContent=s;$('notice').classList.toggle('error',error)}
+function status(cookie,local){$('storage').textContent=cookie?(local?'Saved in browser cookie and local storage.':'Saved in browser cookie.'):(local?(location.protocol==='file:'?'Saved in local storage. Cookies are unavailable for local files.':'Saved in local storage. Cookie unavailable or full.'):'Not saved in browser storage. Export JSON to keep your data.');}
+function save(){state.updated=Math.max(Date.now(),state.updated+1);const raw=encode();let local=false;try{localStorage.setItem(KEY,raw);local=localStorage.getItem(KEY)===raw}catch{}const cookie=setCookie(raw);if(!cookie&&local)clearCookie();status(cookie,local);return cookie||local}
+function load(){let sources=[];const c=getCookie();let l=null;try{l=localStorage.getItem(KEY)}catch{}for(const raw of [c,l])if(raw)try{sources.push(decode(raw))}catch{}if(sources.length){state=sources.sort((a,b)=>b.updated-a.updated)[0];selected=state.habits[0]?.id||'';save()}else{$('storage').textContent=location.protocol==='file:'?'Local file mode: uses browser local storage; cookies require HTTP(S). Export JSON for a backup.':'Your selections will be saved in a browser cookie when supported, with local storage as backup.';if(c||l)say('Saved data could not be read. You can restore a JSON backup.',true)}}
+function renderHabits(){const s=$('habit');s.replaceChildren();s.disabled=!state.habits.length;$('empty').hidden=!!state.habits.length;if(!state.habits.length){s.add(new Option('No habits yet',''));selected=''}else{if(!state.habits.some(h=>h.id===selected))selected=state.habits[0].id;for(const h of state.habits)s.add(new Option(h.name,h.id));s.value=selected}}
+function renderCalendar(){const m=months[monthIndex],y=m.getUTCFullYear(),n=m.getUTCMonth(),offset=(m.getUTCDay()+6)%7,days=new Date(Date.UTC(y,n+1,0)).getUTCDate(),h=state.habits.find(h=>h.id===selected);$('month').value=String(monthIndex);$('prev').disabled=monthIndex===0;$('next').disabled=monthIndex===months.length-1;const grid=$('calendar');grid.replaceChildren();for(const name of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']){const e=document.createElement('div');e.className='weekday';e.textContent=name;grid.append(e)}for(let k=0;k<offset;k++){const e=document.createElement('div');e.className='blank';grid.append(e)}for(let d=1;d<=days;d++){const t=Date.UTC(y,n,d),i=(t-START)/DAY,b=document.createElement('button');b.type='button';b.className='day';b.textContent=d;b.setAttribute('aria-label',dayFormat.format(t));if(i<0||i>=COUNT){b.classList.add('outside');b.disabled=true}else if(!h){b.disabled=true}else{b.setAttribute('aria-pressed',String(marked(h,i)));b.addEventListener('click',()=>{h.bits[i>>3]^=1<<(i%8);b.setAttribute('aria-pressed',String(marked(h,i)));save();say('')})}grid.append(b)}for(let k=offset+days;k<42;k++){const e=document.createElement('div');e.className='blank';e.setAttribute('aria-hidden','true');grid.append(e)}}
+function render(){renderHabits();renderCalendar()}
+function toggleAdd(show){$('addForm').hidden=!show;$('addToggle').setAttribute('aria-expanded',String(show));if(show)$('habitName').focus();else $('habitName').value=''}
+$('addToggle').onclick=()=>toggleAdd($('addForm').hidden);$('cancelAdd').onclick=()=>toggleAdd(false);
+$('addForm').onsubmit=e=>{e.preventDefault();const name=$('habitName').value.trim();if(!name)return;if(state.habits.some(h=>h.name.toLowerCase()===name.toLowerCase())){say('That habit already exists.',true);return}const h={id:id(),name,bits:new Uint8Array(BYTE_COUNT)};state.habits.push(h);selected=h.id;toggleAdd(false);save();render();say('')};
+for(let i=0;i<months.length;i++)$('month').add(new Option(monthFormat.format(months[i]),String(i)));
+$('habit').onchange=e=>{selected=e.target.value;renderCalendar();say('')};$('month').onchange=e=>{monthIndex=Number(e.target.value);renderCalendar()};$('prev').onclick=()=>{if(monthIndex>0){monthIndex--;renderCalendar()}};$('next').onclick=()=>{if(monthIndex<months.length-1){monthIndex++;renderCalendar()}};
+$('export').onclick=()=>{const data={version:1,startDate:iso(0),endDate:iso(COUNT-1),habits:state.habits.map(h=>({name:h.name,dates:Array.from({length:COUNT},(_,i)=>i).filter(i=>marked(h,i)).map(iso)}))};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='habit-tracker-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);say('JSON backup exported.')};
+$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{const file=$('file').files[0];$('file').value='';if(!file)return;try{if(file.size>20*1024*1024)throw Error('The backup exceeds the 20 MB import limit.');const x=JSON.parse(await file.text());if(x.version!==1||x.startDate!==iso(0)||x.endDate!==iso(COUNT-1)||!Array.isArray(x.habits))throw Error('Choose a JSON backup exported by this tracker.');const names=new Set();const imported=x.habits.map(h=>{if(!h||typeof h.name!=='string'||!h.name.trim()||h.name.length>100||!Array.isArray(h.dates))throw Error('Invalid habit in backup.');const name=h.name.trim(),key=name.toLowerCase();if(names.has(key))throw Error('Duplicate habit names in backup.');names.add(key);const bits=new Uint8Array(BYTE_COUNT);for(const date of h.dates){const i=indexOfDate(date);if(i<0)throw Error('A date in the backup is invalid or outside the tracking period.');bits[i>>3]|=1<<(i%8)}return {id:id(),name,bits}});if(state.habits.length&&!confirm('Replace all current habits and highlighted days with this backup?'))return;state.habits=imported;selected=imported[0]?.id||'';const saved=save();render();say(saved?'Backup imported.':'Backup imported for this session, but browser storage is unavailable.',!saved)}catch(e){say('Import failed: '+e.message,true)}};
+load();render();
+</script></body></html>
